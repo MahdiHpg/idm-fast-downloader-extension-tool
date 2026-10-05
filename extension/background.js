@@ -5,6 +5,22 @@
 
 const NATIVE_HOST_NAME = 'com.idm.nativehost';
 
+// Startup tracking to prevent auto-intercepting session restore and pinned tabs
+const STARTUP_TIME = Date.now();
+let isStartupGracePeriod = true;
+setTimeout(() => {
+  isStartupGracePeriod = false;
+}, 6000);
+
+if (typeof chrome !== 'undefined' && chrome.runtime?.onStartup) {
+  chrome.runtime.onStartup.addListener(() => {
+    isStartupGracePeriod = true;
+    setTimeout(() => {
+      isStartupGracePeriod = false;
+    }, 6000);
+  });
+}
+
 const DEFAULT_SETTINGS = {
   enabled: true,
   interceptLinks: true,
@@ -443,12 +459,46 @@ chrome.downloads.onCreated.addListener(async (downloadItem) => {
       return;
     }
 
+    // 1. Must be currently in-progress (ignore restored completed or interrupted history items)
+    if (downloadItem.state && downloadItem.state !== 'in_progress') {
+      return;
+    }
+
+    // 2. Ignore partially downloaded or resumed items from previous browser session
+    if (downloadItem.bytesReceived > 0) {
+      return;
+    }
+
+    // 3. Ignore downloads initiated before current browser/service worker startup
+    if (downloadItem.startTime) {
+      const startTimeMs = new Date(downloadItem.startTime).getTime();
+      if (startTimeMs < STARTUP_TIME - 3000) {
+        return;
+      }
+    }
+
+    // 4. Ignore downloads initiated by extensions
+    if (downloadItem.byExtensionId) {
+      return;
+    }
+
+    // 5. Guard against background pinned tabs auto-triggering on browser startup
+    if (downloadItem.tabId && downloadItem.tabId > 0) {
+      try {
+        const tab = await chrome.tabs.get(downloadItem.tabId);
+        if (tab && tab.pinned && !tab.active && isStartupGracePeriod) {
+          console.log('[IDM] Ignored download initiated by background pinned tab during startup:', downloadItem.url);
+          return;
+        }
+      } catch {}
+    }
+
     const downloadUrl = downloadItem.finalUrl || downloadItem.url;
     if (!downloadUrl || !/^https?:\/\//i.test(downloadUrl)) {
       return;
     }
 
-    // Check if site is excluded by user
+    // 6. Check if site is excluded by user
     if (
       isSiteExcluded(downloadUrl, settings.excludedSites) ||
       isSiteExcluded(downloadItem.referrer, settings.excludedSites)
@@ -457,37 +507,49 @@ chrome.downloads.onCreated.addListener(async (downloadItem) => {
       return;
     }
 
-    // Check if this URL was recently sent to IDM to prevent infinite intercept loops
+    // 7. Check if this URL was recently sent to IDM to prevent infinite intercept loops
     cleanRecentDownloads();
     if (recentDownloads.has(downloadUrl)) {
       return;
     }
 
-    // Determine if file matches extension or if it was marked as download
-    const urlObj = new URL(downloadUrl);
-    const pathname = urlObj.pathname.toLowerCase();
-    const exts = settings.extensions.map((e) => e.toLowerCase());
+    // 8. Strict extension matching!
+    // Extract filename from downloadItem.filename or URL
+    const suggestedFn = downloadItem.filename ? downloadItem.filename.split(/[\\/]/).pop().trim() : '';
+    const finalFilename = suggestedFn || extractFilenameFromUrl(downloadUrl);
 
-    const hasMatchingExtension = exts.some((ext) => pathname.endsWith('.' + ext));
-    const isExplicitDownload = downloadItem.danger === 'safe' || hasMatchingExtension;
-
-    if (hasMatchingExtension || isExplicitDownload) {
-      // Cancel browser download immediately
+    let ext = '';
+    if (finalFilename && finalFilename.includes('.')) {
+      ext = finalFilename.split('.').pop().toLowerCase();
+    } else {
       try {
-        await chrome.downloads.cancel(downloadItem.id);
-        await chrome.downloads.erase({ id: downloadItem.id });
-      } catch (cancelErr) {
-        console.debug('Could not cancel browser download:', cancelErr);
-      }
+        const p = new URL(downloadUrl).pathname;
+        if (p.includes('.')) {
+          ext = p.split('.').pop().toLowerCase();
+        }
+      } catch {}
+    }
 
-      // Forward to IDM with extracted filename
-      const suggestedFn = downloadItem.filename ? downloadItem.filename.split(/[\\/]/).pop() : '';
-      const finalFilename = suggestedFn || extractFilenameFromUrl(downloadUrl);
+    const exts = (settings.extensions || []).map((e) => e.toLowerCase());
+    const hasMatchingExtension = ext && exts.includes(ext);
 
-      const result = await sendToIDM(downloadUrl, downloadItem.referrer || '', finalFilename, true);
-      if (result.success) {
-        console.log('[IDM] Browser download successfully redirected to IDM:', downloadUrl, 'filename:', finalFilename);
-      }
+    // Only intercept if the file matches one of the user's targeted download extensions!
+    if (!hasMatchingExtension) {
+      return;
+    }
+
+    // Cancel browser download immediately
+    try {
+      await chrome.downloads.cancel(downloadItem.id);
+      await chrome.downloads.erase({ id: downloadItem.id });
+    } catch (cancelErr) {
+      console.debug('Could not cancel browser download:', cancelErr);
+    }
+
+    // Forward to IDM with extracted filename
+    const result = await sendToIDM(downloadUrl, downloadItem.referrer || '', finalFilename, true);
+    if (result.success) {
+      console.log('[IDM] Browser download successfully redirected to IDM:', downloadUrl, 'filename:', finalFilename);
     }
   } catch (err) {
     console.debug('downloads.onCreated listener:', err);

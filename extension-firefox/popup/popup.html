@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IDM Fast Downloader</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Top Author Header -->
+    <div class="author-banner">
+      <span class="author-text" data-i18n="author_made_with">ساخته شده با ❤️ - </span>
+      <a href="https://mahdi-hp.ir/" target="_blank" rel="noopener noreferrer" class="author-link" data-i18n="author_name">مهدی حیدرپور</a>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-area">
+        <img src="../icons/icon-48.png" alt="IDM Logo" class="app-icon">
+        <div class="title-wrap">
+          <h1 id="appTitle" data-i18n="app_title">دانلود با IDM</h1>
+          <span class="badge-version">v1.8.5</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="lang-switch-wrap">
+          <button type="button" class="lang-btn active" id="btnLangFa" data-lang="fa">FA</button>
+          <span class="lang-divider">|</span>
+          <button type="button" class="lang-btn" id="btnLangEn" data-lang="en">EN</button>
+        </div>
+        <div class="header-status" id="connectionBadge">
+          <span class="status-dot"></span>
+          <span class="status-label" id="statusText" data-i18n="status_checking">بررسی اتصال...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Alert / IDM Path Info -->
+    <div class="alert-box" id="idmInfoBox">
+      <div class="alert-icon">⚡</div>
+      <div class="alert-content">
+        <div class="alert-title" id="alertTitle" data-i18n="alert_checking_title">درحال بررسی وضعیت IDM</div>
+        <div class="alert-desc" id="alertDesc" data-i18n="alert_checking_desc">لطفاً چند لحظه صبر کنید...</div>
+      </div>
+      <button class="btn-icon" id="btnRefresh" title="بررسی مجدد اتصال" data-i18n-title="refresh_btn_title">🔄</button>
+    </div>
+
+    <!-- Current Site Status & Quick Toggle -->
+    <div class="card current-site-card" id="currentSiteCard" style="display: none;">
+      <div class="site-status-row">
+        <div class="site-info">
+          <span class="site-favicon" id="siteFavicon">🌐</span>
+          <div class="site-text-wrap">
+            <span class="site-domain" id="currentSiteDomain">-</span>
+            <span class="site-status-badge" id="currentSiteBadge">-</span>
+          </div>
+        </div>
+        <button type="button" class="btn-site-toggle" id="btnToggleCurrentSite">
+          <span id="btnToggleCurrentSiteText">غیرفعال‌سازی در این سایت</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Toggles -->
+    <div class="card settings-card">
+      <div class="card-header">
+        <span class="card-icon">⚙️</span>
+        <span class="card-title" data-i18n="settings_title">تنظیمات رهگیری</span>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-info">
+          <span class="setting-title" data-i18n="setting_enabled_title">فعال بودن افزونه</span>
+          <span class="setting-subtitle" data-i18n="setting_enabled_sub">روشن/خاموش کردن کلی عملکرد اکستنشن</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleEnabled">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-info">
+          <span class="setting-title" data-i18n="setting_intercept_links_title">رهگیری کلیک روی لینک‌ها</span>
+          <span class="setting-subtitle" data-i18n="setting_intercept_links_sub">ارسال خودکار لینک‌های دانلود فشرده و مدیا</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleInterceptLinks">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-info">
+          <span class="setting-title" data-i18n="setting_intercept_browser_title">رهگیری دانلودهای مرورگر</span>
+          <span class="setting-subtitle" data-i18n="setting_intercept_browser_sub">لغو دانلود پیش‌فرض مرورگر و انتقال به IDM</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleInterceptBrowser">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-info">
+          <span class="setting-title" data-i18n="setting_floating_video_title">نوار شناور روی پلیر ویدیو</span>
+          <span class="setting-subtitle" data-i18n="setting_floating_video_sub">پیشنهاد دانلود هنگام پخش ویدیو و استریم‌ها</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleFloatingVideoBar">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-info">
+          <span class="setting-title" data-i18n="setting_preview_size_title">پیش‌نمایش حجم فایل‌ها</span>
+          <span class="setting-subtitle" data-i18n="setting_preview_size_sub">استعلام و نمایش حجم در دانلود دسته‌ای</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="togglePreviewFileSize">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-info">
+          <span class="setting-title" data-i18n="setting_toast_title">نمایش پیام شناور در صفحه</span>
+          <span class="setting-subtitle" data-i18n="setting_toast_sub">اطلاع‌رسانی هنگام انتقال لینک به IDM</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleShowToast">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-item select-item">
+        <div class="setting-info">
+          <span class="setting-title" data-i18n="setting_instant_key_title">کلید دانلود آنی (Fast Click)</span>
+          <span class="setting-subtitle" data-i18n="setting_instant_key_sub">کلیک روی لینک با این کلید، مستقیم دانلود را استارت می‌زند</span>
+        </div>
+        <select id="selectInstantKey" class="custom-select">
+          <option value="Ctrl" data-i18n="instant_ctrl">کلید Ctrl (پیش‌فرض)</option>
+          <option value="Alt" data-i18n="instant_alt">کلید Alt</option>
+          <option value="Shift" data-i18n="instant_shift">کلید Shift</option>
+          <option value="None" data-i18n="instant_none">غیرفعال</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- File Extensions Settings -->
+    <div class="card extensions-card">
+      <div class="card-header">
+        <span class="card-icon">📂</span>
+        <span class="card-title"><span data-i18n="exts_covered">پسوندهای تحت پوشش</span> (<span id="extCount">0</span>)</span>
+      </div>
+      <div class="ext-add-row">
+        <input type="text" id="newExtInput" placeholder="پسوند جدید (مثلاً: MKV)" dir="ltr" data-i18n-placeholder="ext_input_placeholder">
+        <button id="btnAddExt" class="btn-secondary" data-i18n="btn_add">افزودن</button>
+      </div>
+      <div class="ext-tags-container" id="extTagsContainer">
+        <!-- Generated by JS -->
+      </div>
+      <div class="ext-actions">
+        <button id="btnResetExts" class="btn-text" data-i18n="btn_reset_exts">بازنشانی به پیش‌فرض</button>
+      </div>
+    </div>
+
+    <!-- Excluded Sites Settings -->
+    <div class="card extensions-card" id="excludedSitesCard">
+      <div class="card-header">
+        <span class="card-icon">🚫</span>
+        <span class="card-title"><span data-i18n="excluded_sites_title">سایت‌های استثنا (غیرفعال)</span> (<span id="excludedSitesCount">0</span>)</span>
+      </div>
+      <div class="setting-subtitle" style="margin-bottom: 10px; font-size: 11px; line-height: 1.5;" data-i18n="excluded_sites_sub">
+        دانلود با IDM در دامنه‌های زیر کاملاً غیرفعال خواهد بود و توسط خود مرورگر انجام می‌شود.
+      </div>
+      <div class="ext-add-row">
+        <input type="text" id="newSiteInput" placeholder="دامنه جدید (مثلاً: youtube.com)" dir="ltr" data-i18n-placeholder="site_input_placeholder">
+        <button id="btnAddSite" class="btn-secondary" data-i18n="btn_add_site">افزودن</button>
+      </div>
+      <div class="ext-tags-container" id="excludedSitesContainer">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span data-i18n="footer_text">توسعه یافته برای هماهنگی کامل مرورگرها با IDM</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
