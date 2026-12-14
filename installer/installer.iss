@@ -94,7 +94,7 @@ begin
       '  "path": "' + ExeEscaped + '",' + #13#10 +
       '  "type": "stdio",' + #13#10 +
       '  "allowed_origins": [' + #13#10 +
-      '    "chrome-extension://opkdbjkgacccphgpjdhobgmcclmccnib/"' + #13#10 +
+      '    "chrome-extension://pgoocicaeiijilapjplcombhiiemgcaa/"' + #13#10 +
       '  ]' + #13#10 +
       '}';
     SaveStringToFile(ChromeJsonFile, JsonContent, False);

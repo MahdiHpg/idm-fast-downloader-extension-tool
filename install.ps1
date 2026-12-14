@@ -54,7 +54,7 @@ $chromeManifest = @{
     path = $exeFile
     type = "stdio"
     allowed_origins = @(
-        "chrome-extension://opkdbjkgacccphgpjdhobgmcclmccnib/"
+        "chrome-extension://pgoocicaeiijilapjplcombhiiemgcaa/"
     )
 }
 $chromeManifest | ConvertTo-Json -Depth 5 | Set-Content -Path $chromeJson -Encoding UTF8

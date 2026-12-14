@@ -863,7 +863,7 @@ namespace IdmFastDownloaderInstaller
                 string escapedExePath = destExe.Replace("\\", "\\\\");
 
                 string chromeJson = string.Format(
-                    "{{\n  \"name\": \"com.idm.nativehost\",\n  \"description\": \"IDM Fast Downloader Bridge for Chromium Browsers\",\n  \"path\": \"{0}\",\n  \"type\": \"stdio\",\n  \"allowed_origins\": [\n    \"chrome-extension://opkdbjkgacccphgpjdhobgmcclmccnib/\"\n  ]\n}}",
+                    "{{\n  \"name\": \"com.idm.nativehost\",\n  \"description\": \"IDM Fast Downloader Bridge for Chromium Browsers\",\n  \"path\": \"{0}\",\n  \"type\": \"stdio\",\n  \"allowed_origins\": [\n    \"chrome-extension://pgoocicaeiijilapjplcombhiiemgcaa/\"\n  ]\n}}",
                     escapedExePath
                 );
                 File.WriteAllText(chromeJsonPath, chromeJson, Encoding.UTF8);
@@ -938,7 +938,7 @@ namespace IdmFastDownloaderInstaller
         {
             try
             {
-                string extId = "opkdbjkgacccphgpjdhobgmcclmccnib";
+                string extId = "pgoocicaeiijilapjplcombhiiemgcaa";
                 string version = "1.8.16";
 
                 if (b.Key == "chrome")
@@ -1087,10 +1087,10 @@ namespace IdmFastDownloaderInstaller
                     }
 
                     // Remove extensions registry entries
-                    try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Google\Chrome\Extensions\opkdbjkgacccphgpjdhobgmcclmccnib", false); } catch { }
-                    try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Edge\Extensions\opkdbjkgacccphgpjdhobgmcclmccnib", false); } catch { }
-                    try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\BraveSoftware\Brave-Browser\Extensions\opkdbjkgacccphgpjdhobgmcclmccnib", false); } catch { }
-                    try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Opera Software\Opera Stable\Extensions\opkdbjkgacccphgpjdhobgmcclmccnib", false); } catch { }
+                    try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Google\Chrome\Extensions\pgoocicaeiijilapjplcombhiiemgcaa", false); } catch { }
+                    try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Edge\Extensions\pgoocicaeiijilapjplcombhiiemgcaa", false); } catch { }
+                    try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\BraveSoftware\Brave-Browser\Extensions\pgoocicaeiijilapjplcombhiiemgcaa", false); } catch { }
+                    try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Opera Software\Opera Stable\Extensions\pgoocicaeiijilapjplcombhiiemgcaa", false); } catch { }
                     try
                     {
                         using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Mozilla\Firefox\Extensions", true))

@@ -4,6 +4,6 @@
   "path": "idm_bridge.exe",
   "type": "stdio",
   "allowed_origins": [
-    "chrome-extension://opkdbjkgacccphgpjdhobgmcclmccnib/"
+    "chrome-extension://pgoocicaeiijilapjplcombhiiemgcaa/"
   ]
 }
