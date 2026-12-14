@@ -1,9 +1,10 @@
-# Windows build and binary outputs
+# Windows build, signing keys, and release binaries
 native-host/idm_bridge.exe
 *.exe
-!Setup.exe
 *.zip
-!idm-fast-downloader-firefox.zip
+*.pem
+*.crx
+installer/payload.zip
 
 # OS generated files
 Thumbs.db
